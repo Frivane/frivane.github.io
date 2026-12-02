@@ -1,0 +1,1 @@
+import{d as e}from"./legal-BP96r52m.js";import{s as t}from"./SiteChrome-CoUP_tUl.js";import{t as n}from"./LegalPage-CfqCy_A_.js";var r=e(),i=()=>(0,r.jsx)(t,{setTitle:!1,children:(0,r.jsx)(n,{id:`terms`})});export{i as component};
