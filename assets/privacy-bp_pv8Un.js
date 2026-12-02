@@ -1,0 +1,1 @@
+import{d as e}from"./legal-BP96r52m.js";import{s as t}from"./SiteChrome-7FGyDUYg.js";import{t as n}from"./LegalPage-Uvjx2d7J.js";var r=e(),i=()=>(0,r.jsx)(t,{setTitle:!1,children:(0,r.jsx)(n,{id:`privacy`})});export{i as component};
