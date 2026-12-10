@@ -26,7 +26,7 @@ import leaks
 REPOSITORY = "Frivane/frivane"
 API = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 RELEASES = f"https://github.com/{REPOSITORY}/releases"
-LIVE = "https://frivane.github.io/downloads.json"
+LIVE = "https://frivane.com/downloads.json"
 SCHEMA = "frivane-site-downloads-v1"
 DOCUMENT_LIMIT = 65536
 FILE_LIMIT = 512 * 1024 * 1024
