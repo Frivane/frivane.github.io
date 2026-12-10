@@ -10,7 +10,10 @@ The published site is built from `public/`. Download links are placeholders; the
    - that the signed list belongs to this very release and contains only the expected fields and file names;
    - that each file has the signed size and SHA-256, by downloading it;
    - that the version is not older than `release/pinned.json` or the one already on the site.
-3. If everything matches, the site is published. Otherwise the workflow fails and the site stays as it was.
+3. The finished site is searched for private data: addresses, home directories, keys, tokens, invitations, e-mail addresses and unexpected files or hosts. A finding names the file and the rule, never the value, because the build log is public.
+4. If everything matches, the site is published. Otherwise the workflow fails and the site stays as it was.
+
+Pages load nothing from other sites and send no referrer; a content policy in every page enforces this.
 
 No keys or tokens are stored in this repository. The job that reads the release cannot publish, and the job that publishes does not run code from the release.
 

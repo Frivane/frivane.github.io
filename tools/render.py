@@ -21,6 +21,8 @@ import tempfile
 import urllib.error
 import urllib.request
 
+import leaks
+
 REPOSITORY = "Frivane/frivane"
 API = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 RELEASES = f"https://github.com/{REPOSITORY}/releases"
@@ -182,6 +184,8 @@ def render(source, output, data, raw=None, signature=None):
     (output / "downloads.json").write_bytes(document)
     if signature:
         (output / "downloads.json.sig").write_bytes(signature)
+    found = leaks.findings(output)
+    need(not found, "; ".join(f"{name}: {rule}" for name, rule in found))
 
 
 def run(root, output, get, live=True):

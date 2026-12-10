@@ -197,6 +197,11 @@ class RenderTests(unittest.TestCase):
         with self.assertRaisesRegex(render.Refused, "placeholders changed"):
             self.world.run()
 
+    def test_private_data_stops_the_build(self):
+        (self.world.root / "public/assets/extra.js").write_text("192.0.2.17")
+        with self.assertRaisesRegex(render.Refused, "assets/extra.js: IPv4 address"):
+            self.world.run()
+
     def test_committed_pin_and_key(self):
         pinned = render.parse((ROOT / "release/pinned.json").read_bytes())
         self.assertGreaterEqual(render.version_key(pinned["version"]), (0, 3, 51))
