@@ -1,0 +1,33 @@
+# Frivane website
+
+The published site is built from `public/`. Download links are placeholders; they are filled in for the newest [Frivane release](https://github.com/Frivane/frivane/releases).
+
+## How a release reaches the site
+
+1. The release contains `downloads.json` with the names, sizes and SHA-256 of the macOS and Android files, and `downloads.json.sig`, an Ed25519 signature made offline with the release key.
+2. The `Site` workflow runs every hour, on every change of this repository, and on request. It reads the public release and checks:
+   - the signature, with the public key committed in `release/public-key.pem`;
+   - that the signed list belongs to this very release and contains only the expected fields and file names;
+   - that each file has the signed size and SHA-256, by downloading it;
+   - that the version is not older than `release/pinned.json` or the one already on the site.
+3. If everything matches, the site is published. Otherwise the workflow fails and the site stays as it was.
+
+No keys or tokens are stored in this repository. The job that reads the release cannot publish, and the job that publishes does not run code from the release.
+
+This protects against a replaced or unfinished release file. It does not protect against someone who controls this repository or the GitHub account.
+
+## Preparing a release
+
+```sh
+python3 tools/make_downloads.py VERSION path/to/macOS.zip path/to/Android.apk downloads.json
+openssl pkeyutl -sign -rawin -inkey RELEASE_KEY.pem -in downloads.json -out downloads.json.sig
+gh workflow run Site --repo Frivane/frivane.github.io
+```
+
+Upload both files to the release before starting the workflow. GitHub turns off the hourly schedule after 60 days without repository activity, so the last command is part of every release.
+
+## Checks
+
+```sh
+python3 -m unittest discover -s tools
+```
