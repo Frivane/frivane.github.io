@@ -42,6 +42,16 @@ class LeakTests(unittest.TestCase):
         (self.site / "assets/extra.js").write_text('load("//stats.example.org/a.js")')
         self.assertEqual(leaks.findings(self.site), [("assets/extra.js", "unexpected host")])
 
+    def test_page_without_the_tag_manager(self):
+        page = self.site / "index.html"
+        page.write_bytes(page.read_bytes().replace(b"gtm.js?id=", b"gtm.js?x="))
+        self.assertEqual(leaks.findings(self.site), [("index.html", "tag manager is missing")])
+
+    def test_every_page_names_the_container(self):
+        for page in self.site.rglob("*.html"):
+            with self.subTest(page.name):
+                self.assertEqual(page.read_bytes().count(leaks.GTM), 2)
+
     def test_licence_text_may_name_authors_but_not_servers(self):
         (self.site / "third-party-notices.txt").write_text("author@example.org 192.0.2.1")
         self.assertEqual(leaks.findings(self.site), [("third-party-notices.txt", "IPv4 address")])

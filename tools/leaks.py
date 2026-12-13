@@ -1,4 +1,4 @@
-"""Refuse a site that carries private data or contacts anyone but itself.
+"""Refuse a site that carries private data or contacts anyone but itself and Google Tag Manager.
 
 The build log is public, so a finding names the file and the rule, never the value.
 """
@@ -17,12 +17,18 @@ RULES = {
 EMAIL = rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}"
 HOST = rb"(?:https?:)?//([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)"
 # Names in links and XML namespaces; the policy below keeps the page from loading them.
-HOSTS = {b"github.com", b"www.w3.org", b"react.dev", b"tailwindcss.com"}
+# Google Tag Manager (container GTM-PP76XNF5) is the only outside service the pages load.
+HOSTS = {b"github.com", b"www.w3.org", b"react.dev", b"tailwindcss.com", b"www.googletagmanager.com"}
 POLICY = (b"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; "
-          b"script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-          b"img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+          b"script-src 'self' 'unsafe-inline' *.googletagmanager.com tagmanager.google.com; "
+          b"style-src 'self' 'unsafe-inline' tagmanager.google.com fonts.googleapis.com; "
+          b"img-src 'self' data: *.googletagmanager.com *.google-analytics.com ssl.gstatic.com www.gstatic.com; "
+          b"font-src 'self' data: fonts.gstatic.com; "
+          b"connect-src 'self' *.googletagmanager.com *.google-analytics.com *.analytics.google.com; "
+          b"frame-src www.googletagmanager.com; "
           b"base-uri 'none'; form-action 'none'\"/>"
           b"<meta name=\"referrer\" content=\"no-referrer\"/>")
+GTM = b"GTM-PP76XNF5"
 
 
 def findings(root):
@@ -46,4 +52,6 @@ def findings(root):
             result.append((name, "unexpected host"))
         if path.suffix == ".html" and body.count(POLICY) != 1:
             result.append((name, "content policy is missing"))
+        if path.suffix == ".html" and body.count(b"gtm.js?id='+i+dl") != 1:
+            result.append((name, "tag manager is missing"))
     return result
