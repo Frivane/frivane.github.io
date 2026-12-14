@@ -48,9 +48,12 @@ class LeakTests(unittest.TestCase):
         self.assertEqual(leaks.findings(self.site), [("index.html", "tag manager is missing")])
 
     def test_every_page_names_the_container(self):
+        # Once in the loader and once in the noscript frame; the privacy page also names it in its text.
         for page in self.site.rglob("*.html"):
             with self.subTest(page.name):
-                self.assertEqual(page.read_bytes().count(leaks.GTM), 2)
+                body = page.read_bytes()
+                self.assertEqual(body.count(b"'dataLayer','" + leaks.GTM + b"'"), 1)
+                self.assertEqual(body.count(b"ns.html?id=" + leaks.GTM + b"\""), 1)
 
     def test_licence_text_may_name_authors_but_not_servers(self):
         (self.site / "third-party-notices.txt").write_text("author@example.org 192.0.2.1")

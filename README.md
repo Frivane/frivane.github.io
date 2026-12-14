@@ -13,7 +13,7 @@ The published site is built from `public/`. Download links are placeholders; the
 3. The finished site is searched for private data: addresses, home directories, keys, tokens, invitations, e-mail addresses and unexpected files or hosts. A finding names the file and the rule, never the value, because the build log is public.
 4. If everything matches, the site is published. Otherwise the workflow fails and the site stays as it was.
 
-Every page loads Google Tag Manager (container `GTM-PP76XNF5`) and nothing else from other sites, and sends no referrer. The content policy in every page allows only the Google Tag Manager and Google Analytics hosts; the check refuses a page without the policy or the container.
+Every page loads Google Tag Manager (container `GTM-PP76XNF5`), which runs one Google Analytics 4 tag on frivane.com only; nothing else is loaded from other sites, and the pages send no referrer. The privacy page says what Google receives and how to opt out. The content policy in every page allows only the Google Tag Manager and Google Analytics hosts; the check refuses a page without the policy or the container.
 
 No keys or tokens are stored in this repository. The job that reads the release cannot publish, and the job that publishes does not run code from the release.
 

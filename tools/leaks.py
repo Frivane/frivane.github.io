@@ -18,7 +18,9 @@ EMAIL = rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}"
 HOST = rb"(?:https?:)?//([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)"
 # Names in links and XML namespaces; the policy below keeps the page from loading them.
 # Google Tag Manager (container GTM-PP76XNF5) is the only outside service the pages load.
-HOSTS = {b"github.com", b"www.w3.org", b"react.dev", b"tailwindcss.com", b"www.googletagmanager.com"}
+# The privacy page links to Google's privacy policy and the Google Analytics opt-out add-on.
+HOSTS = {b"github.com", b"www.w3.org", b"react.dev", b"tailwindcss.com", b"www.googletagmanager.com",
+         b"policies.google.com", b"tools.google.com"}
 POLICY = (b"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; "
           b"script-src 'self' 'unsafe-inline' *.googletagmanager.com tagmanager.google.com; "
           b"style-src 'self' 'unsafe-inline' tagmanager.google.com fonts.googleapis.com; "
