@@ -4,7 +4,7 @@ The published site is built from `public/`. Download links are placeholders; the
 
 ## How a release reaches the site
 
-1. The release contains `downloads.json` with the names, sizes and SHA-256 of the macOS and Android files (Linux, Windows and OpenWrt buttons open the release page, where the user picks the package), and `downloads.json.sig`, an Ed25519 signature made offline with the release key.
+1. The release contains `downloads.json` with the names, sizes and SHA-256 of the macOS and Android files and optionally Windows, the Linux installer and the OpenWrt packages; a platform without a signed entry opens the release page, and `downloads.json.sig`, an Ed25519 signature made offline with the release key.
 2. The `Site` workflow runs every hour, on every change of this repository, and on request. It reads the public release and checks:
    - the signature, with the public key committed in `release/public-key.pem`;
    - that the signed list belongs to this very release and contains only the expected fields and file names;
@@ -22,7 +22,7 @@ This protects against a replaced or unfinished release file. It does not protect
 ## Preparing a release
 
 ```sh
-python3 tools/make_downloads.py VERSION path/to/macOS.zip path/to/Android.apk downloads.json
+python3 tools/make_downloads.py VERSION path/to/macOS.zip path/to/Android.apk downloads.json [windows=FILE linux=get-frivane.sh openwrt-apk-x86_64=FILE ...]
 openssl pkeyutl -sign -rawin -inkey RELEASE_KEY.pem -in downloads.json -out downloads.json.sig
 gh workflow run Site --repo Frivane/frivane.github.io
 ```

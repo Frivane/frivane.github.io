@@ -104,10 +104,37 @@ class RenderTests(unittest.TestCase):
         for text in (page, script):
             self.assertEqual(text.count(BASE + "v0.3.52/AEGIS-macOS-70.zip"), 1)
             self.assertEqual(text.count(BASE + "v0.3.52/AEGIS-Android-0.3.52-r7.apk"), 1)
-            # Linux, Windows and OpenWrt are chosen on the release page.
-            self.assertEqual(text.count(render.RELEASES + "/tag/v0.3.52"), 3)
+            # Without direct files, Linux, Windows and four OpenWrt buttons open the release page.
+            self.assertEqual(text.count(render.RELEASES + "/tag/v0.3.52"), 6)
             self.assertNotIn("v0.3.51", text)
         self.assertEqual((self.world.output / "downloads.json").read_bytes(), self.world.raw)
+
+    def test_optional_platforms_download_directly(self):
+        folder = self.world.root.parent / "0.3.52"
+        names = {"windows": "Frivane-Windows-0.3.52-x64.zip", "linux": "get-frivane.sh",
+                 "openwrt-apk-x86_64": "aegis-0.3.52-r1.x86_64.apk",
+                 "openwrt-apk-aarch64": "aegis-0.3.52-r1.aarch64_cortex-a53.apk",
+                 "openwrt-ipk-x86_64": "aegis_0.3.52-r1_x86_64.ipk",
+                 "openwrt-ipk-aarch64": "aegis_0.3.52-r1_aarch64_cortex-a53.ipk"}
+        for name in names.values():
+            (folder / name).write_bytes(name.encode())
+            self.world.web[f"{BASE}v0.3.52/{name}"] = name.encode()
+        raw = make_downloads.build("0.3.52", folder / "AEGIS-macOS-70.zip",
+                                   folder / "AEGIS-Android-0.3.52-r7.apk",
+                                   {key: folder / name for key, name in names.items()})
+        self.world.publish("0.3.52", raw, self.world.sign(raw, self.world.key))
+        self.assertEqual(self.world.run()[0], "0.3.52")
+        page = (self.world.output / "index.html").read_text()
+        script = next(self.world.output.glob("assets/routes-*.js")).read_text()
+        for text in (page, script):
+            for name in names.values():
+                self.assertEqual(text.count(BASE + "v0.3.52/" + name), 1)
+            self.assertNotIn(render.RELEASES + "/tag/v0.3.52", text)
+
+    def test_unknown_optional_name_is_refused(self):
+        self.resign(lambda data: data["files"].update(
+            windows={"name": "setup.exe", "size": 1, "sha256": "0" * 64}))
+        self.refused("unexpected file name for windows")
 
     def test_pinned_release_needs_no_signature(self):
         self.world.files("0.3.51", "AEGIS-macOS-68.zip")

@@ -32,13 +32,31 @@ DOCUMENT_LIMIT = 65536
 FILE_LIMIT = 512 * 1024 * 1024
 NUMBER = r"(?:0|[1-9][0-9]{0,5})"
 VERSION = re.compile(rf"({NUMBER})\.({NUMBER})\.({NUMBER})")
-NAMES = {
+REQUIRED = {
     "macos": r"(?:AEGIS|Frivane)-macOS-[0-9]{1,6}\.zip",
     "android": r"(?:AEGIS|Frivane)-Android-{version}-r[0-9]{1,6}\.apk",
 }
+# Optional direct downloads; without them the button opens the release page.
+OPTIONAL = {
+    "windows": r"Frivane-Windows-{version}-x64\.zip",
+    "linux": r"get-frivane\.sh",
+    "openwrt-apk-x86_64": r"(?:aegis|frivane)-{version}-r[0-9]{1,4}\.x86_64\.apk",
+    "openwrt-apk-aarch64": r"(?:aegis|frivane)-{version}-r[0-9]{1,4}\.aarch64_cortex-a53\.apk",
+    "openwrt-ipk-x86_64": r"(?:aegis|frivane)_{version}-r[0-9]{1,4}_x86_64\.ipk",
+    "openwrt-ipk-aarch64": r"(?:aegis|frivane)_{version}-r[0-9]{1,4}_aarch64_cortex-a53\.ipk",
+}
+NAMES = {**REQUIRED, **OPTIONAL}
+# Page placeholder of each optional platform.
+OPTIONAL_TOKENS = {
+    "linux": "@@LINUX_URL@@",
+    "windows": "@@WINDOWS_URL@@",
+    "openwrt-apk-x86_64": "@@OPENWRT_APK_X86_64_URL@@",
+    "openwrt-apk-aarch64": "@@OPENWRT_APK_AARCH64_URL@@",
+    "openwrt-ipk-x86_64": "@@OPENWRT_IPK_X86_64_URL@@",
+    "openwrt-ipk-aarch64": "@@OPENWRT_IPK_AARCH64_URL@@",
+}
 # Every placeholder must be found exactly this often: page HTML and its script.
-TOKENS = {"@@LINUX_URL@@": 2, "@@MACOS_URL@@": 2, "@@ANDROID_URL@@": 2,
-          "@@WINDOWS_URL@@": 2, "@@OPENWRT_URL@@": 2}
+TOKENS = {"@@MACOS_URL@@": 2, "@@ANDROID_URL@@": 2, **{token: 2 for token in OPTIONAL_TOKENS.values()}}
 
 
 class Refused(Exception):
@@ -75,7 +93,8 @@ def parse(raw):
     version_key(data["version"])
     need(data["tag"] == "v" + data["version"], "tag and version differ")
     files = data["files"]
-    need(isinstance(files, dict) and set(files) == set(NAMES), "unexpected platforms")
+    need(isinstance(files, dict) and set(REQUIRED) <= set(files) <= set(NAMES),
+         "unexpected platforms")
     for platform, entry in files.items():
         need(isinstance(entry, dict) and set(entry) == {"name", "size", "sha256"},
              f"unexpected fields for {platform}")
@@ -163,15 +182,14 @@ def live_version(get):
 
 def render(source, output, data, raw=None, signature=None):
     base = f"{RELEASES}/download/{data['tag']}/"
+    release_page = f"{RELEASES}/tag/{data['tag']}"
     values = {
-        "@@LINUX_URL@@": f"{RELEASES}/tag/{data['tag']}",
-        # Windows (two kits, certificate thumbprint) and OpenWrt (several packages)
-        # are chosen on the release page, like Linux.
-        "@@WINDOWS_URL@@": f"{RELEASES}/tag/{data['tag']}",
-        "@@OPENWRT_URL@@": f"{RELEASES}/tag/{data['tag']}",
         "@@MACOS_URL@@": base + data["files"]["macos"]["name"],
         "@@ANDROID_URL@@": base + data["files"]["android"]["name"],
     }
+    for platform, token in OPTIONAL_TOKENS.items():
+        entry = data["files"].get(platform)
+        values[token] = base + entry["name"] if entry else release_page
     shutil.copytree(source, output)
     counts = dict.fromkeys(TOKENS, 0)
     for path in output.rglob("*"):
