@@ -104,7 +104,8 @@ class RenderTests(unittest.TestCase):
         for text in (page, script):
             self.assertEqual(text.count(BASE + "v0.3.52/AEGIS-macOS-70.zip"), 1)
             self.assertEqual(text.count(BASE + "v0.3.52/AEGIS-Android-0.3.52-r7.apk"), 1)
-            self.assertEqual(text.count(render.RELEASES + "/tag/v0.3.52"), 1)
+            # Linux, Windows and OpenWrt are chosen on the release page.
+            self.assertEqual(text.count(render.RELEASES + "/tag/v0.3.52"), 3)
             self.assertNotIn("v0.3.51", text)
         self.assertEqual((self.world.output / "downloads.json").read_bytes(), self.world.raw)
 

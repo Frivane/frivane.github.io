@@ -37,7 +37,8 @@ NAMES = {
     "android": r"(?:AEGIS|Frivane)-Android-{version}-r[0-9]{1,6}\.apk",
 }
 # Every placeholder must be found exactly this often: page HTML and its script.
-TOKENS = {"@@LINUX_URL@@": 2, "@@MACOS_URL@@": 2, "@@ANDROID_URL@@": 2}
+TOKENS = {"@@LINUX_URL@@": 2, "@@MACOS_URL@@": 2, "@@ANDROID_URL@@": 2,
+          "@@WINDOWS_URL@@": 2, "@@OPENWRT_URL@@": 2}
 
 
 class Refused(Exception):
@@ -164,6 +165,10 @@ def render(source, output, data, raw=None, signature=None):
     base = f"{RELEASES}/download/{data['tag']}/"
     values = {
         "@@LINUX_URL@@": f"{RELEASES}/tag/{data['tag']}",
+        # Windows (two kits, certificate thumbprint) and OpenWrt (several packages)
+        # are chosen on the release page, like Linux.
+        "@@WINDOWS_URL@@": f"{RELEASES}/tag/{data['tag']}",
+        "@@OPENWRT_URL@@": f"{RELEASES}/tag/{data['tag']}",
         "@@MACOS_URL@@": base + data["files"]["macos"]["name"],
         "@@ANDROID_URL@@": base + data["files"]["android"]["name"],
     }

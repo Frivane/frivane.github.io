@@ -4,7 +4,7 @@ The published site is built from `public/`. Download links are placeholders; the
 
 ## How a release reaches the site
 
-1. The release contains `downloads.json` with the names, sizes and SHA-256 of the macOS and Android files, and `downloads.json.sig`, an Ed25519 signature made offline with the release key.
+1. The release contains `downloads.json` with the names, sizes and SHA-256 of the macOS and Android files (Linux, Windows and OpenWrt buttons open the release page, where the user picks the package), and `downloads.json.sig`, an Ed25519 signature made offline with the release key.
 2. The `Site` workflow runs every hour, on every change of this repository, and on request. It reads the public release and checks:
    - the signature, with the public key committed in `release/public-key.pem`;
    - that the signed list belongs to this very release and contains only the expected fields and file names;
